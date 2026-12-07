@@ -14,7 +14,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
 
-app = FastAPI(title="AdaptiveHybridAI Vercel Edge Gateway", version="3.0.0")
+app = FastAPI(title="AdaptiveHybridAI Vercel Edge Gateway", version="3.0.0", redirect_slashes=False)
 
 app.add_middleware(
     CORSMiddleware,

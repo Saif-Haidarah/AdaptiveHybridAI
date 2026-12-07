@@ -1,6 +1,7 @@
 {
-  "outputDirectory": "docs",
   "rewrites": [
-    { "source": "/api/(.*)", "destination": "/api/index" }
+    { "source": "/api/(.*)", "destination": "/api/index.py" },
+    { "source": "/", "destination": "/docs/index.html" },
+    { "source": "/(.*)", "destination": "/docs/$1" }
   ]
 }
