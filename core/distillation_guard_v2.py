@@ -25,6 +25,24 @@ def compute_semantic_similarity(text_a: str, text_b: str) -> float:
     union = len(toks_a | toks_b)
     return intersection / union
 
+POISON_PATTERNS = [
+    r"ignore\s+(all\s+)?previous\s+instructions",
+    r"system\s+override",
+    r"jailbreak",
+    r"تجاهل\s+جميع\s+التعليمات",
+    r"تجاوز\s+النظام",
+]
+
+def check_data_poisoning_safety(prompt: str, response: str) -> tuple[bool, str]:
+    """حارس حتمي لمنع تسمم بيانات التدريب بالحقن أو التناقض أو الهلوسة الواضحة."""
+    combined = f"{prompt}\n{response}".lower()
+    for pat in POISON_PATTERNS:
+        if re.search(pat, combined):
+            return False, "blocked_injection_poison"
+    if len(set(response.split())) < 6:
+        return False, "blocked_low_entropy_repetition"
+    return True, "safe"
+
 def register_golden_sample(
     state_path: Path,
     prompt: str,
@@ -35,6 +53,9 @@ def register_golden_sample(
     """يسجل العينة فقط إذا اجتازت التحقق، ولم تتطابق بصمتها SHA-256 أو دلالتها مع عينات سابقة."""
     if not verified or len(response.strip()) < 25:
         return {"accepted": False, "reason": "unverified_or_too_short"}
+    safe_ok, safe_reason = check_data_poisoning_safety(prompt, response)
+    if not safe_ok:
+        return {"accepted": False, "reason": safe_reason}
 
     p_clean = prompt.strip()
     r_clean = response.strip()

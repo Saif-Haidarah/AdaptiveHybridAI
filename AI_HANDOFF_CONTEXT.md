@@ -44,7 +44,7 @@
 
 ### `core/distillation_guard_v2.py`
 - **الوصف:** [الطبقة 6: حارس التقطير وتدريب QLoRA الاحترافي - Distillation & QLoRA Guard] يجمع بين بصمة SHA-256 وفحص التشابه الدلالي لمنع تكرار التعلم (Overfitting)، ويطبق أفضل ممارسات QLoRA (All-Linear Targets + Cosine LR + Validation Split).
-- **Functions:** `compute_semantic_similarity, register_golden_sample, get_qlora_best_practice_config`
+- **Functions:** `compute_semantic_similarity, check_data_poisoning_safety, register_golden_sample, get_qlora_best_practice_config`
 
 ### `core/fast_cpu_engine_v2.py`
 - **Classes:** `TurboCPUEngine`
