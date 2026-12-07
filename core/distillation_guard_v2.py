@@ -99,3 +99,8 @@ def get_qlora_best_practice_config(output_dir: str) -> dict[str, Any]:
         "validation_split": 0.15,
         "output_dir": output_dir,
     }
+
+def evaluate_self_consistency(draft_a: str, draft_b: str, threshold: float = 0.68) -> tuple[bool, float]:
+    """يقيس اتساق إجابتين للنموذج الصغير؛ إذا اختلفا يُحال السؤال للمعلم السحابي ويُحفظ للتدريب."""
+    sim = compute_semantic_similarity(draft_a, draft_b)
+    return (sim >= threshold), round(sim, 3)

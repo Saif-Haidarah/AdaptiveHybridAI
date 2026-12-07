@@ -61,3 +61,40 @@ class PriorityTripletStore:
             lines.append(line)
             used_chars += len(line) + 1
         return "\n".join(lines)
+
+import math
+from datetime import datetime, timezone
+
+def rank_triplets_hybrid(query: str, triplets: list[dict], top_k: int = 5, decay_lambda: float = 0.05) -> list[dict]:
+    """ترتيب الثلاثيات محلياً (0 توكن) بدمج: الصلة المعجمية + التلاشي الزمني الأسي + لوغاريتم الاستخدام."""
+    if not triplets:
+        return []
+    q_tokens = {w for w in query.lower().split() if len(w) > 1}
+    now = datetime.now(timezone.utc)
+    scored = []
+
+    for item in triplets:
+        text = f"{item.get('subject', '')} {item.get('predicate', '')} {item.get('object', '')}".lower()
+        t_tokens = {w for w in text.split() if len(w) > 1}
+        relevance = (len(q_tokens & t_tokens) / max(1, len(q_tokens | t_tokens))) if q_tokens else 0.0
+
+        age_days = 0.0
+        created_raw = item.get("created_at")
+        if created_raw:
+            try:
+                dt = datetime.fromisoformat(str(created_raw).replace("Z", "+00:00"))
+                if dt.tzinfo is None:
+                    dt = dt.replace(tzinfo=timezone.utc)
+                age_days = max(0.0, (now - dt).total_seconds() / 86400.0)
+            except Exception:
+                age_days = 1.0
+
+        recency = math.exp(-decay_lambda * age_days)
+        access_cnt = int(item.get("access_count", 1))
+        access_score = math.log(1.0 + access_cnt) / 3.0
+
+        final_score = (0.55 * relevance) + (0.25 * recency) + (0.20 * min(1.0, access_score))
+        scored.append((final_score, item))
+
+    scored.sort(key=lambda x: x[0], reverse=True)
+    return [it for _, it in scored[:top_k]]
