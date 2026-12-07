@@ -1,5 +1,5 @@
 {
-  "server_url": "",
-  "workspace_token": "",
+  "server_url": ".",
+  "workspace_token": "vercel-edge",
   "auto_discover_models": true
 }
