@@ -10,3 +10,5 @@ exports/
 ui_bundle/
 builds/
 _archive_v2/
+
+SESSION_LOG.json

@@ -13,6 +13,7 @@ from typing import Any
 
 from fastapi import Depends, FastAPI, Header, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
 import main_workspace
@@ -33,11 +34,7 @@ def get_expected_workspace_token() -> str:
             return col_tok
     except Exception:
         pass
-    state = load_state(STATE_PATH, default_state={})
-    if not state.get("workspace_api_token"):
-        state["workspace_api_token"] = secrets.token_urlsafe(24)
-        save_state_atomic(state, STATE_PATH)
-    return state["workspace_api_token"]
+    raise RuntimeError("WORKSPACE_TOKEN missing in Environment / Colab Secrets")
 
 app = FastAPI(title="AdaptiveHybridAI Dynamic Gateway", version="2.1.0")
 
@@ -119,3 +116,5 @@ async def sync_gzip_endpoint(request: Request) -> dict[str, Any]:
     state["synced_pwa_sessions"] = existing
     save_state_atomic(state, STATE_PATH)
     return {"status": "synced", "newly_added": added, "total_synced": len(existing)}
+
+app.mount("/", StaticFiles(directory=str(PROJECT_ROOT / "docs"), html=True), name="frontend")

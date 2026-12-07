@@ -1,4 +1,30 @@
 from __future__ import annotations
+def classify_intent_mode(message: str) -> str:
+    msg = message.strip().lower()
+    greetings = {"مرحبا", "مرجبا", "اهلا", "أهلا", "السلام عليكم", "هلا", "hi", "hello"}
+    if len(msg.split()) <= 4 and any(g in msg for g in greetings):
+        return "casual_greeting"
+    if any(k in msg for k in ["فلسف", "حرية", "إرادة", "الوعي", "أخلاقي", "حتمي", "منطق", "معضلة"]):
+        return "philosophy_logic"
+    if any(k in msg for k in ["كود", "بايثون", "معادلة", "هندس", "خوارزم", "احسب", "محاكاة", "python", "scipy"]):
+        return "stem_engineering"
+    return "general_analytical"
+
+def build_adaptive_system_prompt(message: str) -> str:
+    mode = classify_intent_mode(message)
+    if mode == "casual_greeting":
+        return "أجب بترحيب طبيعي، ودود، ومختصر في سطرين فقط دون أي قوالب أكاديمية أو أكواد برمجية."
+    if mode == "philosophy_logic":
+        return (
+            "أنت مفكر ومحلل منطقي صارم. عالج الأسئلة الفلسفية بتحليل استنتاجي عميق ومباشر دون حشو، "
+            "وممنوع تماماً كتابة أكواد برمجية أو مخططات Mermaid إلا إذا طلب المستخدم ذلك صراحة."
+        )
+    if mode == "stem_engineering":
+        return (
+            "أنت مهندس وعالم دقيق. قدّم الشرح الرياضي والبرمجي خطوة بخطوة مع كود Python قابل للتحقق عند الحاجة."
+        )
+    return "أجب بوضوح، عمق، ومباشرة على قدر السؤال دون فرض قوالب جامدة."
+
 """
 [الطبقة 1: العقل والموجه الذكي]
 الموجه المعرفي (AutonomousCognitiveAgent) الذي يقرأ السياق ويختار المهارات ويدير الساندبوكس وحارس المعطيات.

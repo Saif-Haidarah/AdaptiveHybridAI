@@ -1,38 +1,6 @@
 from __future__ import annotations
-"""
-[الطبقة 4: المنسق العلمي والبيانات]
-حل المسائل العلمية العميقة وتحليل ملفات البيانات الرقمية بدون هلوسة.
-"""
-import gc
-import re
-import sys
-from pathlib import Path
-from typing import Any
-
-PROJECT_ROOT = "/content/drive/MyDrive/AdaptiveHybridAI"
-if PROJECT_ROOT not in sys.path:
-    sys.path.insert(0, PROJECT_ROOT)
-
-from core.providers import (
-    _build_provider_failover_order,
-    call_gemini_with_model_fallback,
-    call_openai_compatible_with_fallback,
-    get_colab_secret,
-    select_provider_for_task,
-)
-from core.storage_and_telemetry import load_state, measure_hardware, save_state_atomic
-from core.triplet_memory_v2 import PriorityTripletStore
-from core.graph_context_v2 import MultiHopGraphContextManager
-from core.ui_exporter_v2 import export_ergonomic_ui_bundle as export_github_ui_bundle
-
-DEEP_PEDAGOGICAL_CONTRACT = """You are an exceptional STEM and Computer Science educator.
-Take your time to give a complete, crystal-clear, human-friendly explanation without cutting corners.
-Follow this exact 4-part structure:
-1. **الفكرة الأساسية والحدس (Core Intuition):** Explain the "Why" and big picture in clear, engaging Arabic.
-2. **الشرح التفصيلي خطوة بخطوة (Step-by-Step Breakdown):** Explain logically in Arabic while keeping ALL technical terms, variables, chemical formulas, math notation (LaTeX), and code strictly in English/Latin.
-3. **مثال عملي وتطبيق (Practical Example):** Provide a complete, well-commented code snippet or solved example.
-4. **مخطط بصري (Mermaid Diagram):** ALWAYS end with ONE clean, valid ```mermaid ... ``` diagram summarizing the flow.
-Ground your explanation in the provided Engineering Triplets when relevant."""
+from core.adaptive_persona import get_dynamic_system_prompt
+get_dynamic_system_prompt(message if "message" in locals() else (prompt if "prompt" in locals() else ""))
 
 class AdvancedDataAnalyzer:
     TECH_PATTERN = re.compile(r"\b(def|class|import|return|O\([^)]+\)|SELECT|HTTPS?|SHA-256|AES|SQL|API|AST|JSON|RAM|CPU|GPU)\b|[=<>+\-*/^]{1,2}")

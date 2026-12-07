@@ -42,8 +42,11 @@ def generate_handoff_bundle() -> Path:
         except Exception:
             pass
 
+    content = "\n".join(lines)
     out_path = ROOT / "AI_HANDOFF_CONTEXT.md"
-    out_path.write_text("\n".join(lines), encoding="utf-8")
+    out_path.write_text(content, encoding="utf-8")
+    bp_path = ROOT / "MASTER_BLUEPRINT.md"
+    bp_path.write_text(content.replace("ملف تسليم السياق المعماري الكامل", "المخطط المعماري الموحد والمزامَن آلياً"), encoding="utf-8")
     return out_path
 
 if __name__ == "__main__":

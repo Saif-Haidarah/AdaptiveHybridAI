@@ -14,6 +14,9 @@
 ## 3. فهرس الوحدات والدوال البرمجية في المشروع
 
 ### `api/index.py`
+- **الوصف:** [بوابة Vercel السحابية الدائمة - Serverless Python Gateway] تعمل 24/7 بذاكرة 1GB RAM، تقرأ الأسرار من Vercel Environment Variables، وتدير الاكتشاف الحي للموديلات والاستكمال التلقائي لجميع أجهزتك.
+- **Classes:** `ChatPayload`
+- **Functions:** `health, chat`
 
 ### `api_server.py`
 - **الوصف:** [الطبقة 1: خادم الربط الآمن متعدد المسارات والاكتشاف الحي للموديلات] يعتمد على الاكتشاف الديناميكي للموديلات من المزودات (Dynamic Model Discovery) بحيث لا يرتبط بأي اسم موديل ثابت قد يتغير أو يتوقف مستقبلاً.
@@ -25,13 +28,17 @@
 ### `core/active_recall_v2.py`
 - **Classes:** `ActiveRecallTrainer`
 
+### `core/adaptive_persona.py`
+- **الوصف:** [الموجّه التكيفي الذكي - Adaptive Persona & Intent Router] يحدد أسلوب الرد بدقة حسب طبيعة سؤال المستخدم دون فرض قوالب هندسية جامدة.
+- **Functions:** `detect_intent, get_dynamic_system_prompt`
+
 ### `core/apr_verifier_v2.py`
 - **Classes:** `APRCodeVerifier`
 - **Functions:** `shrink_counterexample, check_parameter_fidelity`
 
 ### `core/cognitive_agent_v2.py`
 - **Classes:** `AbstractSkill, SocialContextReader, AutonomousCognitiveAgent`
-- **Functions:** `probe_searxng_availability`
+- **Functions:** `classify_intent_mode, build_adaptive_system_prompt, probe_searxng_availability`
 
 ### `core/contracts_v2.py`
 - **Classes:** `ExecutionResult, KnowledgeTriplet`
@@ -48,6 +55,10 @@
 
 ### `core/fast_cpu_engine_v2.py`
 - **Classes:** `TurboCPUEngine`
+
+### `core/free_reasoning_engine.py`
+- **الوصف:** [المنسّق المعرفي الموحد - Unified Free Abstraction & Reasoning Engine] يدير دورة التفكير الكاملة: 1. سحب المفاتيح بأمان من Colab Secrets / Environment. 2. الاكتشاف الحي للموديلات المتاحة (Zero Hardcoded Models). 3. التبديل التلقائي بين المزودات + الاستكمال التسلسلي عند انقطاع التوكن. 4. حفظ السياق التراكمي في STATE.json دون أي قوالب جامدة.
+- **Classes:** `FreeAdaptiveReasoner`
 
 ### `core/fullstack_architect_v2.py`
 - **Classes:** `_TagBalanceParser, MultiStackVerifier, AutoRepairSystemArchitect`

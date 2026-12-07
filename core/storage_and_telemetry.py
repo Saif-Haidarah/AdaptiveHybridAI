@@ -80,6 +80,17 @@ def measure_hardware() -> dict[str, Any]:
     }
 
 
+def _strip_secrets_recursive(obj):
+    if isinstance(obj, dict):
+        return {
+            k: _strip_secrets_recursive(v)
+            for k, v in obj.items()
+            if not any(s in str(k).lower() for s in ("token", "secret", "password", "api_key"))
+        }
+    if isinstance(obj, list):
+        return [_strip_secrets_recursive(i) for i in obj]
+    return obj
+
 def save_state_atomic(state: dict[str, Any], state_path: Path) -> Path:
     """
     يحفظ قاموس الحالة في Google Drive عبر الكتابة الذرية (ملف مؤقت -> flush -> fsync -> os.replace).
