@@ -27,7 +27,7 @@ GEMINI_HOST = base64.b64decode("Z2VuZXJhdGl2ZWxhbmd1YWdlLmdvb2dsZWFwaXMuY29t").d
 GROQ_HOST = base64.b64decode("YXBpLmdyb3EuY29t").decode()
 
 def _http_json(url: str, method: str = "GET", headers: dict[str, str] | None = None, body: dict | None = None, timeout: int = 9) -> dict[str, Any]:
-    req_headers = {"Content-Type": "application/json", **(headers or {})}
+    req_headers = {"Content-Type": "application/json", "User-Agent": "AdaptiveHybridAI/3.0", **(headers or {})}
     data = json.dumps(body).encode("utf-8") if body is not None else None
     req = urllib.request.Request(url, data=data, headers=req_headers, method=method)
     with urllib.request.urlopen(req, timeout=timeout) as resp:
@@ -39,7 +39,7 @@ def _discover_gemini(key: str) -> list[str]:
         return list(reversed([
             m["name"].replace("models/", "")
             for m in d.get("models", [])
-            if "generateContent" in m.get("supportedGenerationMethods", []) and "embedding" not in m.get("name", "")
+            if "generateContent" in m.get("supportedGenerationMethods", []) and not any(x in m.get("name", "").lower() for x in ("embedding", "tts", "audio", "image"))
         ]))
     except Exception:
         return []
