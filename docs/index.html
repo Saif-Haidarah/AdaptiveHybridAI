@@ -2,7 +2,10 @@
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0b0d11" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <title>Adaptive Hybrid AI</title>
   <link rel="manifest" href="./manifest.json" />
   <link rel="stylesheet" href="./style.css" />
@@ -11,90 +14,147 @@
   <div id="edge-swipe-zone" aria-hidden="true"></div>
   <div id="drawer-backdrop" class="backdrop" hidden></div>
 
+  <!-- القائمة الجانبية: الحالة أعلى، السجل في المنتصف، الإعدادات أسفل -->
   <aside id="side-drawer" class="glass-drawer" inert>
-    <div class="drawer-header">
-      <div>
-        <h2>مساحة العمل</h2>
-        <span id="mode-status" class="subtle-text">توجيه ذكي متعدد المسارات</span>
+    <div class="drawer-top">
+      <div class="drawer-header">
+        <div class="server-status-row">
+          <span id="server-dot" class="status-dot offline"></span>
+          <span id="server-pill">الخادم: وضع السحابة / المحلي</span>
+        </div>
+        <button id="close-drawer-btn" class="glass-icon-btn" aria-label="إغلاق">
+          <svg viewBox="0 0 24 24"><path d="M18 6L6 18M6 6l12 12"/></svg>
+        </button>
       </div>
-      <button id="close-drawer-btn" class="glass-icon-btn" aria-label="إغلاق">
-        <svg viewBox="0 0 24 24"><path d="M18 6L6 18M6 6l12 12"/></svg>
-      </button>
+
+      <!-- قائمة منسدلة مخفية للمسارات الاحتياطية -->
+      <details class="fallback-accordion">
+        <summary>
+          <span>المسارات الاحتياطية (عند إغلاق الخادم)</span>
+          <svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg>
+        </summary>
+        <div class="accordion-body">
+          <input id="gemini-key-input" type="password" placeholder="مفتاح Gemini API" />
+          <input id="groq-key-input" type="password" placeholder="مفتاح Groq API" />
+          <label class="toggle-row">
+            <input id="fallback-search-perm" type="checkbox" checked />
+            <span>منح السحابة صلاحية البحث الحي</span>
+          </label>
+          <label class="toggle-row">
+            <input id="fallback-think-perm" type="checkbox" checked />
+            <span>منح السحابة صلاحية التفكير العميق</span>
+          </label>
+          <button id="discover-models-btn" class="glass-btn">
+            <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.35-4.35"/></svg>
+            <span>اكتشاف الموديلات الحية</span>
+          </button>
+          <div id="discovered-info" class="subtle-text"></div>
+        </div>
+      </details>
     </div>
 
-    <section class="drawer-group">
-      <h3>المسار الأساسي (Colab Gateway)</h3>
-      <div class="status-pills">
-        <span id="server-pill" class="glass-pill">الخادم: غير متصل</span>
-        <span id="cache-count-pill" class="glass-pill">المحفوظ: 0</span>
-      </div>
-      <input id="server-url-input" type="url" placeholder="رابط الخادم (https://...)" />
-      <input id="workspace-token-input" type="password" placeholder="مفتاح الوصول (X-Workspace-Token)" />
-      <button id="save-server-btn" class="glass-btn">
-        <svg viewBox="0 0 24 24"><path d="M20 6L9 17l-5-5"/></svg>
-        <span>تفعيل وفحص الاتصال</span>
-      </button>
-    </section>
+    <!-- المنتصف: سجل المحادثات المرئي -->
+    <div class="drawer-middle">
+      <div class="section-label">سجل المحادثات</div>
+      <ul id="history-list" class="history-list"></ul>
+    </div>
 
-    <section class="drawer-group">
-      <h3>المسارات الاحتياطية (اكتشاف حي)</h3>
-      <input id="gemini-key-input" type="password" placeholder="مفتاح Gemini API" />
-      <input id="groq-key-input" type="password" placeholder="مفتاح Groq API" />
-      <button id="discover-models-btn" class="glass-btn">
-        <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.35-4.35"/></svg>
-        <span>اكتشاف الموديلات المتاحة</span>
-      </button>
-      <div id="discovered-info" class="subtle-text"></div>
-    </section>
-
-    <section class="drawer-group">
-      <h3>الذاكرة والمزامنة</h3>
-      <button id="sync-drive-btn" class="glass-btn primary">
+    <!-- الأسفل: الإعدادات والصيانة -->
+    <div class="drawer-bottom">
+      <button id="sync-drive-btn" class="glass-btn">
         <svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12"/></svg>
         <span>مزامنة مضغوطة إلى Drive</span>
-      </button>
-      <button id="export-json-btn" class="glass-btn">
-        <svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>
-        <span>تصدير الجلسة (JSON)</span>
       </button>
       <button id="clear-cache-btn" class="glass-btn danger">
         <svg viewBox="0 0 24 24"><path d="M3 6h18M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2m3 0v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6h14z"/></svg>
         <span>مسح الكاش المحلي</span>
       </button>
       <div id="sync-feedback" class="subtle-text"></div>
-    </section>
-
-    <section class="drawer-group">
-      <h3>السجل</h3>
-      <ul id="history-list" class="history-list"></ul>
-    </section>
+    </div>
   </aside>
 
+  <!-- الشريط العلوي بأسلوب Gemini -->
   <header class="glass-topbar">
-    <div class="brand-group">
+    <div class="top-right-group">
       <button id="open-drawer-btn" class="glass-icon-btn" aria-label="القائمة">
         <svg viewBox="0 0 24 24"><path d="M4 8h16M4 16h10"/></svg>
       </button>
-      <h1>Adaptive Hybrid AI</h1>
+      <div class="mode-selector-wrap">
+        <button id="mode-dropdown-btn" class="mode-pill-btn" aria-expanded="false">
+          <span id="current-mode-label">متكيف</span>
+          <svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg>
+        </button>
+        <div id="mode-menu" class="popover-menu right" hidden>
+          <button type="button" class="menu-item active" data-mode="adaptive">متكيف (تلقائي حسب المهمة)</button>
+          <button type="button" class="menu-item" data-mode="reasoning">استدلالي (تحليل منطقي ورياضي)</button>
+          <button type="button" class="menu-item" data-mode="deep">عميق (ساندبوكس + بحث شامل)</button>
+        </div>
+      </div>
     </div>
-    <span id="active-provider-badge" class="glass-pill accent">Auto</span>
+
+    <div class="top-left-group">
+      <button id="new-chat-btn" class="glass-icon-btn" aria-label="محادثة جديدة" title="محادثة جديدة">
+        <svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
+      </button>
+      <div class="more-menu-wrap">
+        <button id="more-options-btn" class="glass-icon-btn" aria-label="خيارات إضافية" title="خيارات">
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="5" r="1.5" fill="currentColor"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/><circle cx="12" cy="19" r="1.5" fill="currentColor"/></svg>
+        </button>
+        <div id="more-menu" class="popover-menu left" hidden>
+          <button type="button" id="export-pdf-btn" class="menu-item">تنزيل التقرير كـ PDF</button>
+          <button type="button" id="export-json-btn" class="menu-item">تنزيل الجلسة كـ JSON</button>
+          <button type="button" id="copy-chat-btn" class="menu-item">نسخ كامل المحادثة</button>
+        </div>
+      </div>
+    </div>
   </header>
 
   <main class="content-canvas">
     <section class="hero-intro">
-      <h2>المحتوى أولاً. بذكاء متزامن.</h2>
-      <p>تحليل هندسي، محاكاة تفاعلية، واستدلال عميق عبر 4 مسارات احتياطية.</p>
+      <h1>المحتوى أولاً.</h1>
+      <p>مساحة عمل هجينة تتكيف مع أسلوب تفكيرك وتفصل المعالجة المحلية عن السحابة.</p>
     </section>
     <div id="messages-feed" class="feed"></div>
   </main>
 
+  <!-- صندوق المحادثة البيضاوي المتكامل -->
   <footer class="glass-composer">
-    <form id="prompt-form" class="composer-inner">
-      <textarea id="prompt-input" rows="1" placeholder="اكتب فكرتك أو مسألتك..."></textarea>
-      <button type="submit" class="send-circle-btn" aria-label="إرسال">
-        <svg viewBox="0 0 24 24"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
-      </button>
-    </form>
+    <div class="composer-shell">
+      <!-- شريط المرفقات والملفات البرمجية المحولة تلقائياً -->
+      <div id="attachments-tray" class="attachments-tray" hidden></div>
+
+      <!-- قائمة الإضافة المنبثقة -->
+      <div id="attach-menu" class="popover-menu attach-pop" hidden>
+        <button type="button" class="menu-item" data-accept="image/*" data-capture="environment">كاميرا مباشرة</button>
+        <button type="button" class="menu-item" data-accept="image/*">صور ورسوميات</button>
+        <button type="button" class="menu-item" data-accept=".pdf">مستند PDF</button>
+        <button type="button" class="menu-item" data-accept=".xlsx,.xls,.csv">جداول Excel / CSV</button>
+        <button type="button" class="menu-item" data-accept=".py,.js,.html,.css,.json,.sql">ملفات كود برمجي</button>
+      </div>
+      <input id="hidden-file-input" type="file" hidden />
+
+      <form id="prompt-form" class="composer-row">
+        <div class="composer-tools-right">
+          <button type="button" id="attach-plus-btn" class="pill-tool-btn" aria-label="إضافة مرفق" title="إضافة ملف أو صورة">
+            <svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
+          </button>
+          <button type="button" id="search-toggle-btn" class="pill-tool-btn" aria-pressed="false" title="تفعيل البحث الحي">
+            <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.35-4.35"/></svg>
+          </button>
+        </div>
+
+        <textarea id="prompt-input" rows="1" placeholder="اكتب هنا أو الصق كوداً..."></textarea>
+
+        <div class="composer-tools-left">
+          <button type="button" id="mic-btn" class="pill-tool-btn mic-btn" aria-label="إدخال صوتي" title="تحدث الآن">
+            <svg viewBox="0 0 24 24"><rect x="9" y="2" width="6" height="11" rx="3"/><path d="M5 10a7 7 0 0 0 14 0M12 17v5M8 22h8"/></svg>
+          </button>
+          <button type="submit" class="send-circle-btn" aria-label="إرسال">
+            <svg viewBox="0 0 24 24"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
+          </button>
+        </div>
+      </form>
+    </div>
   </footer>
 
   <script src="./app.js"></script>

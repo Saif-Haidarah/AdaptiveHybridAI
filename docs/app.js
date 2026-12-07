@@ -1,9 +1,13 @@
-const DB_NAME = "AdaptiveHybridAI_QuietLuxury";
+const DB_NAME = "AdaptiveHybridAI_v3";
 const STORE_NAME = "sessions";
 const GEMINI_BASE = ["https:/", "https://googleapis.com", "v1beta", "models"].join("/");
 const GROQ_BASE = ["https:/", "https://groq.com", "openai", "v1"].join("/");
 const MERMAID_CDN = ["https:/", "cdn.jsdelivr.net", "npm", "mermaid@11.4.1", "dist", "mermaid.min.js"].join("/");
+let runtimeConfig = { server_url: "", workspace_token: "" };
 let liveModelsCache = { gemini: [], groq: [] };
+let attachedFiles = [];
+let currentMode = "adaptive";
+let searchActive = false;
 let mermaidLoaded = false;
 
 function openDB() {
@@ -14,96 +18,165 @@ function openDB() {
     req.onerror = () => rej(req.error);
   });
 }
-
 async function saveEntry(entry) {
   const db = await openDB();
-  return new Promise((res, rej) => {
-    const tx = db.transaction(STORE_NAME, "readwrite");
-    tx.objectStore(STORE_NAME).put(entry);
-    tx.oncomplete = () => res(true);
-    tx.onerror = () => rej(tx.error);
-  });
+  return new Promise((res, rej) => { const tx = db.transaction(STORE_NAME, "readwrite"); tx.objectStore(STORE_NAME).put(entry); tx.oncomplete = () => res(true); tx.onerror = () => rej(tx.error); });
 }
-
 async function getEntries() {
   const db = await openDB();
-  return new Promise((res, rej) => {
-    const tx = db.transaction(STORE_NAME, "readonly");
-    const req = tx.objectStore(STORE_NAME).getAll();
-    req.onsuccess = () => res(req.result || []);
-    req.onerror = () => rej(req.error);
-  });
+  return new Promise((res, rej) => { const tx = db.transaction(STORE_NAME, "readonly"); const req = tx.objectStore(STORE_NAME).getAll(); req.onsuccess = () => res(req.result || []); req.onerror = () => rej(req.error); });
+}
+
+async function initServerFromConfig() {
+  const pill = document.getElementById("server-pill");
+  const dot = document.getElementById("server-dot");
+  try {
+    const cfgResp = await fetch("./config.json", { cache: "no-store" });
+    if (cfgResp.ok) runtimeConfig = await cfgResp.json();
+  } catch (_) {}
+  const url = (runtimeConfig.server_url || "").trim().replace(/\/$/, "");
+  if (!url) { pill.textContent = "الخادم: وضع السحابة / المحلي"; dot.className = "status-dot offline"; return; }
+  try {
+    const h = await fetch(`${url}/api/health`, { signal: AbortSignal.timeout(3000) });
+    if (h.ok) { pill.textContent = "الخادم: متصل بـ Colab"; dot.className = "status-dot online"; }
+    else { pill.textContent = "الخادم: غير متاح"; dot.className = "status-dot offline"; }
+  } catch (_) { pill.textContent = "الخادم: طافي (المسار الاحتياطي نشط)"; dot.className = "status-dot offline"; }
 }
 
 const drawer = document.getElementById("side-drawer");
 const backdrop = document.getElementById("drawer-backdrop");
 const edgeZone = document.getElementById("edge-swipe-zone");
-let startX = null, mode = null;
-
+let startX = null, swipeDir = null;
 function setDrawer(open) {
-  drawer.inert = !open;
-  drawer.style.transform = "";
-  drawer.classList.toggle("open", open);
+  drawer.inert = !open; drawer.style.transform = ""; drawer.classList.toggle("open", open);
   if (open) { backdrop.hidden = false; requestAnimationFrame(() => backdrop.classList.add("visible")); }
   else { backdrop.classList.remove("visible"); setTimeout(() => { if (!drawer.classList.contains("open")) backdrop.hidden = true; }, 220); }
 }
-
-edgeZone.addEventListener("pointerdown", e => { startX = e.clientX; mode = "open"; drawer.style.transition = "none"; edgeZone.setPointerCapture(e.pointerId); });
-edgeZone.addEventListener("pointermove", e => { if (mode === "open" && startX !== null) drawer.style.transform = `translate3d(${100 - (Math.max(0, Math.min(340, startX - e.clientX)) / 340) * 100}%, 0, 0)`; });
-edgeZone.addEventListener("pointerup", e => { if (mode === "open") { const dx = startX - e.clientX; startX = null; mode = null; drawer.style.transition = ""; setDrawer(dx > 55); } });
-edgeZone.addEventListener("pointercancel", () => { startX = null; mode = null; drawer.style.transition = ""; setDrawer(false); });
-
-drawer.addEventListener("pointerdown", e => { if (drawer.classList.contains("open")) { startX = e.clientX; mode = "close"; } });
-drawer.addEventListener("pointermove", e => { if (mode === "close" && startX !== null) { const dx = Math.max(0, e.clientX - startX); if (dx > 10) { drawer.style.transition = "none"; drawer.style.transform = `translate3d(${dx}px, 0, 0)`; } } });
-drawer.addEventListener("pointerup", e => { if (mode === "close") { const dx = e.clientX - startX; startX = null; mode = null; drawer.style.transition = ""; setDrawer(dx <= 65); } });
-drawer.addEventListener("pointercancel", () => { startX = null; mode = null; drawer.style.transition = ""; setDrawer(true); });
-
+edgeZone.addEventListener("pointerdown", e => { startX = e.clientX; swipeDir = "open"; drawer.style.transition = "none"; edgeZone.setPointerCapture(e.pointerId); });
+edgeZone.addEventListener("pointermove", e => { if (swipeDir === "open" && startX !== null) drawer.style.transform = `translate3d(${100 - (Math.max(0, Math.min(330, startX - e.clientX)) / 330) * 100}%, 0, 0)`; });
+edgeZone.addEventListener("pointerup", e => { if (swipeDir === "open") { const dx = startX - e.clientX; startX = null; swipeDir = null; drawer.style.transition = ""; setDrawer(dx > 50); } });
+edgeZone.addEventListener("pointercancel", () => { startX = null; swipeDir = null; drawer.style.transition = ""; setDrawer(false); });
+drawer.addEventListener("pointerdown", e => { if (drawer.classList.contains("open")) { startX = e.clientX; swipeDir = "close"; } });
+drawer.addEventListener("pointermove", e => { if (swipeDir === "close" && startX !== null) { const dx = Math.max(0, e.clientX - startX); if (dx > 10) { drawer.style.transition = "none"; drawer.style.transform = `translate3d(${dx}px, 0, 0)`; } } });
+drawer.addEventListener("pointerup", e => { if (swipeDir === "close") { const dx = e.clientX - startX; startX = null; swipeDir = null; drawer.style.transition = ""; setDrawer(dx <= 60); } });
+drawer.addEventListener("pointercancel", () => { startX = null; swipeDir = null; drawer.style.transition = ""; setDrawer(true); });
 document.getElementById("open-drawer-btn").addEventListener("click", () => setDrawer(true));
 document.getElementById("close-drawer-btn").addEventListener("click", () => setDrawer(false));
 backdrop.addEventListener("click", () => setDrawer(false));
+const modeBtn = document.getElementById("mode-dropdown-btn");
+const modeMenu = document.getElementById("mode-menu");
+modeBtn.addEventListener("click", () => { modeMenu.hidden = !modeMenu.hidden; });
+modeMenu.querySelectorAll(".menu-item").forEach(btn => {
+  btn.addEventListener("click", () => {
+    currentMode = btn.dataset.mode;
+    document.getElementById("current-mode-label").textContent = btn.textContent.split(String.fromCharCode(40))[0].trim();
+    modeMenu.querySelectorAll(".menu-item").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active"); modeMenu.hidden = true;
+  });
+});
 
+const moreBtn = document.getElementById("more-options-btn");
+const moreMenu = document.getElementById("more-menu");
+moreBtn.addEventListener("click", () => { moreMenu.hidden = !moreMenu.hidden; });
+document.getElementById("new-chat-btn").addEventListener("click", () => { document.getElementById("messages-feed").innerHTML = ""; attachedFiles = []; renderAttachments(); });
+document.getElementById("export-pdf-btn").addEventListener("click", () => { moreMenu.hidden = true; window.print(); });
+document.getElementById("copy-chat-btn").addEventListener("click", () => { moreMenu.hidden = true; navigator.clipboard?.writeText(document.getElementById("messages-feed").innerText); });
+
+const searchToggleBtn = document.getElementById("search-toggle-btn");
+searchToggleBtn.addEventListener("click", () => { searchActive = !searchActive; searchToggleBtn.setAttribute("aria-pressed", String(searchActive)); });
+
+const attachBtn = document.getElementById("attach-plus-btn");
+const attachMenu = document.getElementById("attach-menu");
+const fileInput = document.getElementById("hidden-file-input");
+attachBtn.addEventListener("click", () => { attachMenu.hidden = !attachMenu.hidden; });
+attachMenu.querySelectorAll(".menu-item").forEach(item => {
+  item.addEventListener("click", () => {
+    fileInput.accept = item.dataset.accept || "*/*";
+    if (item.dataset.capture) fileInput.setAttribute("capture", item.dataset.capture); else fileInput.removeAttribute("capture");
+    attachMenu.hidden = true; fileInput.click();
+  });
+});
+fileInput.addEventListener("change", async () => {
+  for (const file of fileInput.files) {
+    const text = file.type.startsWith("image/") ? `[Image: ${file.name}]` : await file.text().catch(() => `[File: ${file.name}]`);
+    attachedFiles.push({ name: file.name, content: text.slice(0, 6000) });
+  }
+  fileInput.value = ""; renderAttachments();
+});
+
+function renderAttachments() {
+  const tray = document.getElementById("attachments-tray");
+  tray.innerHTML = ""; tray.hidden = attachedFiles.length === 0;
+  attachedFiles.forEach((f, idx) => {
+    const chip = document.createElement("span"); chip.className = "file-chip";
+    chip.innerHTML = `<span>${f.name}</span><button type="button" aria-label="حذف">×</button>`;
+    chip.querySelector("button").addEventListener("click", () => { attachedFiles.splice(idx, 1); renderAttachments(); });
+    tray.appendChild(chip);
+  });
+}
+
+const promptInput = document.getElementById("prompt-input");
+promptInput.addEventListener("paste", e => {
+  const pasted = (e.clipboardData || window.clipboardData).getData("text");
+  const lineCount = pasted.split("\n").length;
+  const looksLikeCode = lineCount >= 6 && /[{};=]|def |function |import |const |class /.test(pasted);
+  if (looksLikeCode) {
+    e.preventDefault();
+    const ext = /def |import /.test(pasted) ? "py" : "js";
+    attachedFiles.push({ name: `snippet_${attachedFiles.length + 1}.${ext}`, content: pasted });
+    renderAttachments();
+  }
+});
+promptInput.addEventListener("input", () => { promptInput.style.height = "auto"; promptInput.style.height = Math.min(140, promptInput.scrollHeight) + "px"; });
+
+const micBtn = document.getElementById("mic-btn");
+const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+if (SpeechRec) {
+  const rec = new SpeechRec(); rec.lang = "ar-SA"; rec.interimResults = false;
+  micBtn.addEventListener("click", () => { micBtn.classList.add("recording"); rec.start(); });
+  rec.onresult = e => { promptInput.value = (promptInput.value + " " + e.results[0][0].transcript).trim(); promptInput.dispatchEvent(new Event("input")); };
+  rec.onend = () => micBtn.classList.remove("recording");
+  rec.onerror = () => micBtn.classList.remove("recording");
+} else { micBtn.addEventListener("click", () => alert("المتصفح لا يدعم الإملاء الصوتي المباشر.")); }
 async function discoverLiveModels() {
   const gKey = document.getElementById("gemini-key-input").value.trim();
   const qKey = document.getElementById("groq-key-input").value.trim();
   const info = document.getElementById("discovered-info");
-  info.textContent = "جاري الاستعلام الحي عن الموديلات...";
+  info.textContent = "جاري الاستعلام الحي...";
   if (gKey) {
     try {
       const r = await fetch(GEMINI_BASE, { headers: { "x-goog-api-key": gKey }, signal: AbortSignal.timeout(8000) });
-      if (r.ok) {
-        const d = await r.json();
-        liveModelsCache.gemini = (d.models || []).filter(m => (m.supportedGenerationMethods || []).includes("generateContent") && !m.name.includes("embedding")).map(m => m.name.replace("models/", "")).reverse();
-      }
+      if (r.ok) { const d = await r.json(); liveModelsCache.gemini = (d.models || []).filter(m => (m.supportedGenerationMethods || []).includes("generateContent") && !m.name.includes("embedding")).map(m => m.name.replace("models/", "")).reverse(); }
     } catch (_) {}
   }
   if (qKey) {
     try {
       const r = await fetch(`${GROQ_BASE}/models`, { headers: { "Authorization": `Bearer ${qKey}` }, signal: AbortSignal.timeout(8000) });
-      if (r.ok) {
-        const d = await r.json();
-        liveModelsCache.groq = (d.data || []).map(m => m.id).filter(id => !id.toLowerCase().includes("whisper") && !id.toLowerCase().includes("guard"));
-      }
+      if (r.ok) { const d = await r.json(); liveModelsCache.groq = (d.data || []).map(m => m.id).filter(id => !id.toLowerCase().includes("whisper") && !id.toLowerCase().includes("guard")); }
     } catch (_) {}
   }
   info.textContent = `Gemini: ${liveModelsCache.gemini[0] || "—"} | Groq: ${liveModelsCache.groq[0] || "—"}`;
 }
 
-async function routeQuerySafely(prompt, history) {
-  const srvUrl = document.getElementById("server-url-input").value.trim().replace(/\/$/, "");
-  const srvTok = document.getElementById("workspace-token-input").value.trim();
+async function routeQuerySafely(fullPrompt, history) {
+  const srvUrl = (runtimeConfig.server_url || "").trim().replace(/\/$/, "");
+  const srvTok = (runtimeConfig.workspace_token || "").trim();
   const gKey = document.getElementById("gemini-key-input").value.trim();
   const qKey = document.getElementById("groq-key-input").value.trim();
+  const allowSearch = document.getElementById("fallback-search-perm").checked && searchActive;
+  const allowThink = document.getElementById("fallback-think-perm").checked && currentMode !== "adaptive";
 
   if (srvUrl && srvTok) {
     try {
-      const resp = await fetch(`${srvUrl}/api/chat`, { method: "POST", headers: { "Content-Type": "application/json", "X-Workspace-Token": srvTok }, body: JSON.stringify({ prompt, history: history.slice(-6), deep_thinking: true }), signal: AbortSignal.timeout(25000) });
-      if (resp.ok) { const d = await resp.json(); return { text: d.reply || "", source: `Colab Hub (${(d.skills || []).join(", ")})` }; }
+      const resp = await fetch(`${srvUrl}/api/chat`, { method: "POST", headers: { "Content-Type": "application/json", "X-Workspace-Token": srvTok }, body: JSON.stringify({ prompt: fullPrompt, history: history.slice(-6), deep_thinking: currentMode === "deep" || currentMode === "reasoning" }), signal: AbortSignal.timeout(25000) });
+      if (resp.ok) { const d = await resp.json(); return { text: d.reply || "", source: `Colab Hub [${currentMode}]` }; }
     } catch (_) {}
   }
+  const sysHint = `Mode: ${currentMode}. Search: ${allowSearch}. DeepReasoning: ${allowThink}.`;
   if (gKey) {
     if (!liveModelsCache.gemini.length) await discoverLiveModels();
     const contents = history.slice(-6).map(h => ({ role: h.role === "user" ? "user" : "model", parts: [{ text: h.text }] }));
-    contents.push({ role: "user", parts: [{ text: prompt }] });
+    contents.push({ role: "user", parts: [{ text: sysHint + "\n" + fullPrompt }] });
     for (const modelName of liveModelsCache.gemini.slice(0, 3)) {
       try {
         const resp = await fetch(`${GEMINI_BASE}/${modelName}:generateContent`, { method: "POST", headers: { "Content-Type": "application/json", "x-goog-api-key": gKey }, body: JSON.stringify({ contents, generationConfig: { maxOutputTokens: 2048, temperature: 0.25 } }), signal: AbortSignal.timeout(20000) });
@@ -114,7 +187,7 @@ async function routeQuerySafely(prompt, history) {
   if (qKey) {
     if (!liveModelsCache.groq.length) await discoverLiveModels();
     const messages = history.slice(-6).map(h => ({ role: h.role === "user" ? "user" : "assistant", content: h.text }));
-    messages.push({ role: "user", content: prompt });
+    messages.push({ role: "user", content: sysHint + "\n" + fullPrompt });
     for (const modelName of liveModelsCache.groq.slice(0, 3)) {
       try {
         const resp = await fetch(`${GROQ_BASE}/chat/completions`, { method: "POST", headers: { "Content-Type": "application/json", "Authorization": `Bearer ${qKey}` }, body: JSON.stringify({ model: modelName, messages, max_tokens: 2048, temperature: 0.25 }), signal: AbortSignal.timeout(20000) });
@@ -122,17 +195,15 @@ async function routeQuerySafely(prompt, history) {
       } catch (_) {}
     }
   }
-  return { text: "الوضع المحلي المستقل نشط. تم حفظ رسالتك في IndexedDB.", source: "Local Offline" };
+  return { text: "الوضع المحلي المستقل نشط (0 توكن). تم حفظ رسالتك ومرفقاتك في IndexedDB.", source: "Local Browser JS" };
 }
-
 function appendMessage(role, text, meta = "") {
   const feed = document.getElementById("messages-feed");
-  const card = document.createElement("article");
-  card.className = `msg ${role}`;
+  const card = document.createElement("article"); card.className = `msg ${role}`;
   if (meta) { const m = document.createElement("div"); m.className = "msg-meta"; m.textContent = meta; card.appendChild(m); }
   const body = document.createElement("div"); body.textContent = text; card.appendChild(body);
-  const mmdMatch = text.match(/```mermaid\s*([\s\S]*?)```/i);
-  const htmlMatch = text.match(/```(?:html|svg)\s*([\s\S]*?)```/i);
+  const mmdMatch = text.match(/```mermaid\s*([\s\(\S\)]*?)```/i);
+  const htmlMatch = text.match(/```(?:html|svg)\s*([\s\(\S\)]*?)```/i);
   if (mmdMatch || htmlMatch) {
     const artWrap = document.createElement("div"); artWrap.className = "msg-artifact";
     const btnRow = document.createElement("div"); btnRow.className = "artifact-btns";
@@ -142,11 +213,8 @@ function appendMessage(role, text, meta = "") {
       btn.addEventListener("click", async () => {
         stage.hidden = false; stage.textContent = "جاري التصيير...";
         try {
-          if (!mermaidLoaded) {
-            await new Promise((res, rej) => { const s = document.createElement("script"); s.src = MERMAID_CDN; s.onload = () => { window.mermaid.initialize({ startOnLoad: false, theme: "dark" }); mermaidLoaded = true; res(); }; s.onerror = rej; document.head.appendChild(s); });
-          }
-          const { svg } = await window.mermaid.render("mmd_" + Date.now(), mmdMatch[1].trim());
-          stage.innerHTML = svg;
+          if (!mermaidLoaded) { await new Promise((res, rej) => { const s = document.createElement("script"); s.src = MERMAID_CDN; s.onload = () => { window.mermaid.initialize({ startOnLoad: false, theme: "dark" }); mermaidLoaded = true; res(); }; s.onerror = rej; document.head.appendChild(s); }); }
+          const { svg } = await window.mermaid.render("mmd_" + Date.now(), mmdMatch[1].trim()); stage.innerHTML = svg;
         } catch (err) { stage.textContent = "خطأ صياغة: " + err.message; }
       });
       btnRow.appendChild(btn); artWrap.appendChild(btnRow); artWrap.appendChild(stage);
@@ -154,80 +222,61 @@ function appendMessage(role, text, meta = "") {
     if (htmlMatch) {
       const btn = document.createElement("button"); btn.className = "mini-btn"; btn.textContent = "تشغيل المحاكاة";
       const frame = document.createElement("iframe"); frame.className = "sandbox-frame"; frame.setAttribute("sandbox", "allow-scripts"); frame.hidden = true;
-      btn.addEventListener("click", () => {
-        frame.hidden = false;
-        const csp = '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; script-src \'unsafe-inline\'; style-src \'unsafe-inline\'; img-src data:;">';
-        frame.srcdoc = csp + htmlMatch[1].trim();
-      });
+      btn.addEventListener("click", () => { frame.hidden = false; frame.srcdoc = '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; script-src \'unsafe-inline\'; style-src \'unsafe-inline\'; img-src data:;">' + htmlMatch[1].trim(); });
       btnRow.appendChild(btn); if (!artWrap.contains(btnRow)) artWrap.appendChild(btnRow); artWrap.appendChild(frame);
     }
     card.appendChild(artWrap);
   }
-  feed.appendChild(card);
-  card.scrollIntoView({ behavior: "smooth", block: "end" });
+  feed.appendChild(card); card.scrollIntoView({ behavior: "smooth", block: "end" });
 }
-
-const promptInput = document.getElementById("prompt-input");
-promptInput.addEventListener("input", () => { promptInput.style.height = "auto"; promptInput.style.height = Math.min(150, promptInput.scrollHeight) + "px"; });
 
 document.getElementById("prompt-form").addEventListener("submit", async e => {
   e.preventDefault();
-  const prompt = promptInput.value.trim();
-  if (!prompt) return;
-  promptInput.value = ""; promptInput.style.height = "44px";
+  const rawPrompt = promptInput.value.trim();
+  if (!rawPrompt && !attachedFiles.length) return;
+  const filesSummary = attachedFiles.map(f => `\n--- File: ${f.name} ---\n${f.content}`).join("\n");
+  const displayPrompt = rawPrompt + (attachedFiles.length ? `\n[مرفقات: ${attachedFiles.map(f => f.name).join(", ")}]` : "");
+  promptInput.value = ""; promptInput.style.height = "42px"; attachedFiles = []; renderAttachments();
   const entries = await getEntries();
   const history = entries.flatMap(it => [{ role: "user", text: it.prompt }, { role: "assistant", text: it.reply }]);
-  appendMessage("user", prompt);
-  const res = await routeQuerySafely(prompt, history);
-  document.getElementById("active-provider-badge").textContent = res.source.split(String.fromCharCode(40))[0].trim();
+  appendMessage("user", displayPrompt);
+  const res = await routeQuerySafely(rawPrompt + filesSummary, history);
   appendMessage("assistant", res.text, res.source);
-  await saveEntry({ id: String(Date.now()), created_at: new Date().toISOString(), prompt, reply: res.text, source: res.source });
+  await saveEntry({ id: String(Date.now()), created_at: new Date().toISOString(), prompt: displayPrompt, reply: res.text, source: res.source });
   await refreshHistory();
 });
 
 async function refreshHistory() {
   const entries = await getEntries();
-  document.getElementById("cache-count-pill").textContent = `المحفوظ: ${entries.length}`;
   const list = document.getElementById("history-list"); list.innerHTML = "";
-  entries.slice(-10).reverse().forEach(item => {
+  entries.slice(-15).reverse().forEach(item => {
     const li = document.createElement("li"); li.textContent = item.prompt.slice(0, 48);
     li.addEventListener("click", () => { appendMessage("user", item.prompt); appendMessage("assistant", item.reply, item.source); setDrawer(false); });
     list.appendChild(li);
   });
 }
 
-document.getElementById("save-server-btn").addEventListener("click", async () => {
-  const url = document.getElementById("server-url-input").value.trim().replace(/\/$/, "");
-  const pill = document.getElementById("server-pill");
-  const modeTxt = document.getElementById("mode-status");
-  if (!url) { pill.textContent = "الخادم: غير متصل"; return; }
-  try { const r = await fetch(`${url}/api/health`, { signal: AbortSignal.timeout(3000) }); pill.textContent = r.ok ? "الخادم: متصل" : "الخادم: خطأ"; modeTxt.textContent = r.ok ? "متصل بالخادم الكامل" : "تعذر الاتصال"; }
-  catch (_) { pill.textContent = "الخادم: غير متاح"; modeTxt.textContent = "يعمل بالمسارات الاحتياطية"; }
-});
-
 document.getElementById("discover-models-btn").addEventListener("click", discoverLiveModels);
 document.getElementById("sync-drive-btn").addEventListener("click", async () => {
   const fb = document.getElementById("sync-feedback");
-  const url = document.getElementById("server-url-input").value.trim().replace(/\/$/, "");
-  const tok = document.getElementById("workspace-token-input").value.trim();
+  const url = (runtimeConfig.server_url || "").trim().replace(/\/$/, "");
+  const tok = (runtimeConfig.workspace_token || "").trim();
   const entries = await getEntries();
-  if (!url || !tok || !entries.length) { fb.textContent = "تحقق من الخادم والبيانات."; return; }
+  if (!url || !tok || !entries.length) { fb.textContent = "الخادم غير نشط أو لا توجد بيانات."; return; }
   const raw = new TextEncoder().encode(JSON.stringify({ entries }));
   const cs = new CompressionStream("gzip"); const w = cs.writable.getWriter(); w.write(raw); w.close();
   const compressed = await new Response(cs.readable).arrayBuffer();
   const r = await fetch(`${url}/api/sync_gzip`, { method: "POST", headers: { "Content-Type": "application/json", "Content-Encoding": "gzip", "X-Workspace-Token": tok }, body: compressed });
   fb.textContent = r.ok ? "تمت المزامنة المضغوطة بنجاح." : "فشل الاتصال بالخادم.";
 });
-
 document.getElementById("export-json-btn").addEventListener("click", async () => {
-  const entries = await getEntries();
+  moreMenu.hidden = true; const entries = await getEntries();
   const blob = new Blob([JSON.stringify({ exported_at: new Date().toISOString(), entries }, null, 2)], { type: "application/json" });
   const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = `hybrid_ai_${Date.now()}.json`; a.click();
 });
-
 document.getElementById("clear-cache-btn").addEventListener("click", async () => {
   const db = await openDB(); const tx = db.transaction(STORE_NAME, "readwrite"); tx.objectStore(STORE_NAME).clear(); tx.oncomplete = refreshHistory;
 });
 
 if ("serviceWorker" in navigator) window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js").catch(() => {}));
-window.addEventListener("DOMContentLoaded", refreshHistory);
+window.addEventListener("DOMContentLoaded", async () => { await initServerFromConfig(); await refreshHistory(); });
