@@ -1,193 +1,46 @@
-# جرد وفهرس ملفات مشروع AdaptiveHybridAI
+# 📋 جرد وتقييم البنية البرمجية الحقيقية — AdaptiveHybridAI
 
-## `core/__init__.py` (0.0 KB)
-- **الوصف:** بدون وصف توثيقي (Docstring)
-- **الفئات (Classes):** `None`
-- **الدوال الرئيسية:** `None`
-- **يستورد من المشروع:** `None`
+**إجمالي ملفات Python:** `40` | **النشطة:** `38` | **اليتيمة/غير المستدعاة:** `2`
 
-## `core/active_recall_v2.py` (3.1 KB)
-- **الوصف:** بدون وصف توثيقي (Docstring)
-- **الفئات (Classes):** `ActiveRecallTrainer`
-- **الدوال الرئيسية:** `None`
-- **يستورد من المشروع:** `apr_verifier_v2, contracts_v2, stem_tutor_v2, storage_and_telemetry, triplet_memory_v2`
-
-## `core/apr_verifier_v2.py` (6.5 KB)
-- **الوصف:** بدون وصف توثيقي (Docstring)
-- **الفئات (Classes):** `APRCodeVerifier`
-- **الدوال الرئيسية:** `shrink_counterexample, check_parameter_fidelity`
-- **يستورد من المشروع:** `contracts_v2, triplet_memory_v2`
-
-## `core/cognitive_agent_v2.py` (19.2 KB)
-- **الوصف:** بدون وصف توثيقي (Docstring)
-- **الفئات (Classes):** `AbstractSkill, SocialContextReader, AutonomousCognitiveAgent`
-- **الدوال الرئيسية:** `probe_searxng_availability`
-- **يستورد من المشروع:** `apr_verifier_v2, critical_researcher_v2, fullstack_architect_v2, graph_context_v2, in_chat_artifact_v2, providers, stem_bench_v2, stem_tutor_v2, storage_and_telemetry, triplet_extractor_v2`
-
-## `core/contracts_v2.py` (2.1 KB)
-- **الوصف:** بدون وصف توثيقي (Docstring)
-- **الفئات (Classes):** `ExecutionResult, KnowledgeTriplet`
-- **الدوال الرئيسية:** `None`
-- **يستورد من المشروع:** `None`
-
-## `core/critical_researcher_v2.py` (5.9 KB)
-- **الوصف:** بدون وصف توثيقي (Docstring)
-- **الفئات (Classes):** `CriticalEpistemicResearcher`
-- **الدوال الرئيسية:** `None`
-- **يستورد من المشروع:** `contracts_v2, secure_research_v2, triplet_memory_v2`
-
-## `core/design_director_v2.py` (8.6 KB)
-- **الوصف:** بدون وصف توثيقي (Docstring)
-- **الفئات (Classes):** `CreativeDesignDirector`
-- **الدوال الرئيسية:** `None`
-- **يستورد من المشروع:** `None`
-
-## `core/fast_cpu_engine_v2.py` (3.4 KB)
-- **الوصف:** بدون وصف توثيقي (Docstring)
-- **الفئات (Classes):** `TurboCPUEngine`
-- **الدوال الرئيسية:** `None`
-- **يستورد من المشروع:** `storage_and_telemetry`
-
-## `core/fullstack_architect_v2.py` (10.4 KB)
-- **الوصف:** بدون وصف توثيقي (Docstring)
-- **الفئات (Classes):** `_TagBalanceParser, MultiStackVerifier, AutoRepairSystemArchitect`
-- **الدوال الرئيسية:** `None`
-- **يستورد من المشروع:** `apr_verifier_v2, contracts_v2, responsive_ui_guard_v2, stem_tutor_v2, ui_exporter_v2`
-
-## `core/graph_context_v2.py` (6.1 KB)
-- **الوصف:** بدون وصف توثيقي (Docstring)
-- **الفئات (Classes):** `MultiHopGraphContextManager`
-- **الدوال الرئيسية:** `None`
-- **يستورد من المشروع:** `contracts_v2, storage_and_telemetry, triplet_memory_v2`
-
-## `core/in_chat_artifact_v2.py` (10.8 KB)
-- **الوصف:** بدون وصف توثيقي (Docstring)
-- **الفئات (Classes):** `None`
-- **الدوال الرئيسية:** `sanitize_and_harmonize_html, inject_pro_shell, render_artifact_inside_chat, save_active_artifact_for_patching, load_active_artifact`
-- **يستورد من المشروع:** `storage_and_telemetry`
-
-## `core/ingestion_v2.py` (7.6 KB)
-- **الوصف:** بدون وصف توثيقي (Docstring)
-- **الفئات (Classes):** `SmartIngestionOrchestrator`
-- **الدوال الرئيسية:** `None`
-- **يستورد من المشروع:** `contracts_v2, storage_and_telemetry, triplet_extractor_v2, triplet_memory_v2`
-
-## `core/lora_trainer_v2.py` (5.8 KB)
-- **الوصف:** بدون وصف توثيقي (Docstring)
-- **الفئات (Classes):** `None`
-- **الدوال الرئيسية:** `build_distillation_samples_from_triplets, run_fast_lora_speedrun`
-- **يستورد من المشروع:** `storage_and_telemetry, triplet_memory_v2`
-
-## `core/memory_engine.py` (9.0 KB)
-- **الوصف:** بدون وصف توثيقي (Docstring)
-- **الفئات (Classes):** `MemoryGuardrailDecision, SixLayerMemoryStore`
-- **الدوال الرئيسية:** `evaluate_memory_guardrail, persist_memory_to_state`
-- **يستورد من المشروع:** `storage_and_telemetry`
-
-## `core/office_data_v2.py` (12.1 KB)
-- **الوصف:** بدون وصف توثيقي (Docstring)
-- **الفئات (Classes):** `OfficeAndDataEngine`
-- **الدوال الرئيسية:** `None`
-- **يستورد من المشروع:** `None`
-
-## `core/project_planner_v2.py` (6.9 KB)
-- **الوصف:** بدون وصف توثيقي (Docstring)
-- **الفئات (Classes):** `ImmuneAntiPatternGuard, HierarchicalProjectPlanner`
-- **الدوال الرئيسية:** `None`
-- **يستورد من المشروع:** `fullstack_architect_v2, storage_and_telemetry`
-
-## `core/providers.py` (21.6 KB)
-- **الوصف:** بدون وصف توثيقي (Docstring)
-- **الفئات (Classes):** `ProviderSpec`
-- **الدوال الرئيسية:** `_tokenize_terms, rank_reference_chunks, get_colab_secret, discover_chat_models, compress_prompt_with_references, list_configured_free_providers, select_provider_for_task, _build_provider_failover_order, call_gemini_with_model_fallback, call_openai_compatible_with_fallback, execute_provider_step`
-- **يستورد من المشروع:** `memory_engine, storage_and_telemetry, web_research`
-
-## `core/responsive_ui_guard_v2.py` (7.7 KB)
-- **الوصف:** بدون وصف توثيقي (Docstring)
-- **الفئات (Classes):** `ResponsiveLayoutAuditor`
-- **الدوال الرئيسية:** `None`
-- **يستورد من المشروع:** `contracts_v2, triplet_memory_v2`
-
-## `core/secure_research_v2.py` (2.7 KB)
-- **الوصف:** بدون وصف توثيقي (Docstring)
-- **الفئات (Classes):** `None`
-- **الدوال الرئيسية:** `is_public_safe_url, sanitize_web_text, safe_fetch_and_research`
-- **يستورد من المشروع:** `web_research`
-
-## `core/stem_3d_chem_v2.py` (6.4 KB)
-- **الوصف:** بدون وصف توثيقي (Docstring)
-- **الفئات (Classes):** `ChemistryAnd3DEngine`
-- **الدوال الرئيسية:** `None`
-- **يستورد من المشروع:** `apr_verifier_v2, contracts_v2, ui_exporter_v2`
-
-## `core/stem_bench_v2.py` (4.3 KB)
-- **الوصف:** بدون وصف توثيقي (Docstring)
-- **الفئات (Classes):** `SystematicStemLab`
-- **الدوال الرئيسية:** `None`
-- **يستورد من المشروع:** `apr_verifier_v2, contracts_v2`
-
-## `core/stem_tutor_v2.py` (8.8 KB)
-- **الوصف:** بدون وصف توثيقي (Docstring)
-- **الفئات (Classes):** `AdvancedDataAnalyzer, AdaptiveStemTutorOrchestrator`
-- **الدوال الرئيسية:** `None`
-- **يستورد من المشروع:** `fast_cpu_engine_v2, graph_context_v2, providers, storage_and_telemetry, triplet_memory_v2, ui_exporter_v2, web_research`
-
-## `core/storage_and_telemetry.py` (5.1 KB)
-- **الوصف:** بدون وصف توثيقي (Docstring)
-- **الفئات (Classes):** `None`
-- **الدوال الرئيسية:** `_get_gpu_vram_gb, measure_hardware, save_state_atomic, load_state`
-- **يستورد من المشروع:** `None`
-
-## `core/triplet_extractor_v2.py` (4.9 KB)
-- **الوصف:** بدون وصف توثيقي (Docstring)
-- **الفئات (Classes):** `None`
-- **الدوال الرئيسية:** `_parse_triplets_json, ingest_and_distill_triplets`
-- **يستورد من المشروع:** `contracts_v2, providers, secure_research_v2, triplet_memory_v2`
-
-## `core/triplet_memory_v2.py` (2.5 KB)
-- **الوصف:** بدون وصف توثيقي (Docstring)
-- **الفئات (Classes):** `PriorityTripletStore`
-- **الدوال الرئيسية:** `None`
-- **يستورد من المشروع:** `contracts_v2, storage_and_telemetry`
-
-## `core/ui_exporter_v2.py` (11.9 KB)
-- **الوصف:** بدون وصف توثيقي (Docstring)
-- **الفئات (Classes):** `None`
-- **الدوال الرئيسية:** `_write_atomic, export_ergonomic_ui_bundle`
-- **يستورد من المشروع:** `None`
-
-## `core/ui_hypothesis_tester.py` (1.7 KB)
-- **الوصف:** بدون وصف توثيقي (Docstring)
-- **الفئات (Classes):** `None`
-- **الدوال الرئيسية:** `verify_interactive_ui_hypothesis`
-- **يستورد من المشروع:** `contracts_v2`
-
-## `core/ui_reverse_engineer.py` (3.0 KB)
-- **الوصف:** بدون وصف توثيقي (Docstring)
-- **الفئات (Classes):** `UIReverseEngineer`
-- **الدوال الرئيسية:** `None`
-- **يستورد من المشروع:** `cognitive_agent_v2, critical_researcher_v2`
-
-## `core/vocab_surgery_v2.py` (3.2 KB)
-- **الوصف:** بدون وصف توثيقي (Docstring)
-- **الفئات (Classes):** `None`
-- **الدوال الرئيسية:** `extract_frequent_arabic_tokens, expand_qwen_arabic_vocab_smart`
-- **يستورد من المشروع:** `storage_and_telemetry`
-
-## `core/voice_thought_v2.py` (1.5 KB)
-- **الوصف:** بدون وصف توثيقي (Docstring)
-- **الفئات (Classes):** `LightweightVoiceBridge`
-- **الدوال الرئيسية:** `None`
-- **يستورد من المشروع:** `None`
-
-## `core/web_research.py` (10.4 KB)
-- **الوصف:** بدون وصف توثيقي (Docstring)
-- **الفئات (Classes):** `None`
-- **الدوال الرئيسية:** `_cache_get, _cache_put, score_source_trust, _is_safe_http_url, _strip_html_to_text, expand_search_queries, chunk_text_with_source, fetch_url_chunks_lazy, query_searxng_lazy`
-- **يستورد من المشروع:** `None`
-
-## `main_workspace.py` (7.8 KB)
-- **الوصف:** بدون وصف توثيقي (Docstring)
-- **الفئات (Classes):** `AdaptiveWorkspaceHub`
-- **الدوال الرئيسية:** `_ensure_pkg`
-- **يستورد من المشروع:** `active_recall_v2, cognitive_agent_v2, fullstack_architect_v2, ingestion_v2, lora_trainer_v2, office_data_v2, project_planner_v2, stem_tutor_v2, storage_and_telemetry, triplet_extractor_v2, voice_thought_v2`
+| الملف (`Path`) | الأسطر | الحالة المعمارية | الدور الفعلي والملاحظات |
+| :--- | :---: | :---: | :--- |
+| `_archive_v2/ui_reverse_engineer.py` | 46 | ⚠️ يتيم (غير مستدعى) | بدون وصف |
+| `api/index.py` | 117 | ✅ نشط ومربوط | [بوابة Vercel السحابية الدائمة - Serverless Python Gateway] |
+| `api_server.py` | 120 | ✅ نشط ومربوط | [الطبقة 1: خادم الربط الآمن متعدد المسارات والاكتشاف الحي للموديلات] |
+| `core/__init__.py` | 0 | ✅ نشط ومربوط | بدون وصف |
+| `core/active_recall_v2.py` | 61 | ✅ نشط ومربوط | بدون وصف |
+| `core/adaptive_persona.py` | 31 | ✅ نشط ومربوط | [الموجّه التكيفي الذكي - Adaptive Persona & Intent Router] |
+| `core/apr_verifier_v2.py` | 152 | ✅ نشط ومربوط | بدون وصف |
+| `core/cognitive_agent_v2.py` | 396 | ✅ نشط ومربوط | بدون وصف |
+| `core/contracts_v2.py` | 66 | ✅ نشط ومربوط | بدون وصف |
+| `core/critical_researcher_v2.py` | 135 | ✅ نشط ومربوط | بدون وصف |
+| `core/design_director_v2.py` | 177 | ✅ نشط ومربوط | بدون وصف |
+| `core/distillation_guard_v2.py` | 106 | ✅ نشط ومربوط | [الطبقة 6: حارس التقطير وتدريب QLoRA الاحترافي - Distillation & QLoRA Guard |
+| `core/fast_cpu_engine_v2.py` | 89 | ✅ نشط ومربوط | بدون وصف |
+| `core/free_reasoning_engine.py` | 126 | ✅ نشط ومربوط | بدون وصف |
+| `core/fullstack_architect_v2.py` | 247 | ✅ نشط ومربوط | بدون وصف |
+| `core/graph_context_v2.py` | 138 | ✅ نشط ومربوط | بدون وصف |
+| `core/in_chat_artifact_v2.py` | 264 | ✅ نشط ومربوط | بدون وصف |
+| `core/ingestion_v2.py` | 188 | ✅ نشط ومربوط | بدون وصف |
+| `core/lora_trainer_v2.py` | 151 | ✅ نشط ومربوط | بدون وصف |
+| `core/memory_engine.py` | 222 | ✅ نشط ومربوط | بدون وصف |
+| `core/office_data_v2.py` | 278 | ✅ نشط ومربوط | بدون وصف |
+| `core/phi_r1_distiller.py` | 72 | ⚠️ يتيم (غير مستدعى) | [مصنع البيانات الاصطناعية عالية النقاء - Phi & DeepSeek-R1 Curriculum Facto |
+| `core/project_planner_v2.py` | 151 | ✅ نشط ومربوط | بدون وصف |
+| `core/providers.py` | 544 | ✅ نشط ومربوط | بدون وصف |
+| `core/responsive_ui_guard_v2.py` | 125 | ✅ نشط ومربوط | بدون وصف |
+| `core/secure_research_v2.py` | 69 | ✅ نشط ومربوط | بدون وصف |
+| `core/stem_3d_chem_v2.py` | 161 | ✅ نشط ومربوط | بدون وصف |
+| `core/stem_bench_v2.py` | 89 | ✅ نشط ومربوط | بدون وصف |
+| `core/stem_tutor_v2.py` | 167 | ✅ نشط ومربوط | بدون وصف |
+| `core/storage_and_telemetry.py` | 126 | ✅ نشط ومربوط | [الطبقة 3: التخزين وقياس العتاد] |
+| `core/triplet_extractor_v2.py` | 134 | ✅ نشط ومربوط | بدون وصف |
+| `core/triplet_memory_v2.py` | 100 | ✅ نشط ومربوط | بدون وصف |
+| `core/ui_exporter_v2.py` | 417 | ✅ نشط ومربوط | بدون وصف |
+| `core/ui_hypothesis_tester.py` | 41 | ✅ نشط ومربوط | بدون وصف |
+| `core/vocab_surgery_v2.py` | 74 | ✅ نشط ومربوط | بدون وصف |
+| `core/voice_thought_v2.py` | 41 | ✅ نشط ومربوط | بدون وصف |
+| `core/web_research.py` | 283 | ✅ نشط ومربوط | بدون وصف |
+| `main_workspace.py` | 181 | ✅ نشط ومربوط | بدون وصف |
+| `tests/test_full_architecture.py` | 121 | ✅ نشط ومربوط | بدون وصف |
+| `tools/pack_for_ai.py` | 54 | ✅ نشط ومربوط | أداة تغليف سياق المشروع في ملف واحد (AI_HANDOFF_CONTEXT.md) |

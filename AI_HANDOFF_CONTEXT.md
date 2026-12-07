@@ -28,10 +28,6 @@
 ### `core/active_recall_v2.py`
 - **Classes:** `ActiveRecallTrainer`
 
-### `core/adaptive_persona.py`
-- **الوصف:** [الموجّه التكيفي الذكي - Adaptive Persona & Intent Router] يحدد أسلوب الرد بدقة حسب طبيعة سؤال المستخدم دون فرض قوالب هندسية جامدة.
-- **Functions:** `detect_intent, get_dynamic_system_prompt`
-
 ### `core/apr_verifier_v2.py`
 - **Classes:** `APRCodeVerifier`
 - **Functions:** `shrink_counterexample, check_parameter_fidelity`
@@ -57,11 +53,7 @@
 - **Classes:** `TurboCPUEngine`
 
 ### `core/free_reasoning_engine.py`
-- **الوصف:** [المنسّق المعرفي الموحد - Unified Free Abstraction & Reasoning Engine] يدير دورة التفكير الكاملة: 1. سحب المفاتيح بأمان من Colab Secrets / Environment. 2. الاكتشاف الحي للموديلات المتاحة (Zero Hardcoded Models). 3. التبديل التلقائي بين المزودات + الاستكمال التسلسلي عند انقطاع التوكن. 4. حفظ السياق التراكمي في STATE.json دون أي قوالب جامدة.
 - **Classes:** `FreeAdaptiveReasoner`
-
-### `core/fullstack_architect_v2.py`
-- **Classes:** `_TagBalanceParser, MultiStackVerifier, AutoRepairSystemArchitect`
 
 ### `core/graph_context_v2.py`
 - **Classes:** `MultiHopGraphContextManager`
@@ -82,15 +74,16 @@
 ### `core/office_data_v2.py`
 - **Classes:** `OfficeAndDataEngine`
 
+### `core/phi_r1_distiller.py`
+- **الوصف:** [مصنع البيانات الاصطناعية عالية النقاء - Phi & DeepSeek-R1 Curriculum Factory] يعمل في Colab فقط (معزول عن Vercel والحوارات العابرة) لتوليد بيانات تدريب بأسلوب الفصول الدراسية (Phi) ومسارات التفكير المتحقق منها (DeepSeek-R1).
+- **Functions:** `synthesize_phi_r1_curriculum`
+
 ### `core/project_planner_v2.py`
 - **Classes:** `ImmuneAntiPatternGuard, HierarchicalProjectPlanner`
 
 ### `core/providers.py`
 - **Classes:** `ProviderSpec`
 - **Functions:** `rank_reference_chunks, get_colab_secret, discover_chat_models, compress_prompt_with_references, list_configured_free_providers, select_provider_for_task, call_gemini_with_model_fallback, call_openai_compatible_with_fallback, execute_provider_step`
-
-### `core/responsive_ui_guard_v2.py`
-- **Classes:** `ResponsiveLayoutAuditor`
 
 ### `core/secure_research_v2.py`
 - **Functions:** `is_public_safe_url, sanitize_web_text, safe_fetch_and_research`
@@ -114,12 +107,6 @@
 ### `core/triplet_memory_v2.py`
 - **Classes:** `PriorityTripletStore`
 - **Functions:** `rank_triplets_hybrid`
-
-### `core/ui_exporter_v2.py`
-- **Functions:** `export_ergonomic_ui_bundle`
-
-### `core/ui_hypothesis_tester.py`
-- **Functions:** `verify_interactive_ui_hypothesis`
 
 ### `core/vocab_surgery_v2.py`
 - **Functions:** `extract_frequent_arabic_tokens, expand_qwen_arabic_vocab_smart`

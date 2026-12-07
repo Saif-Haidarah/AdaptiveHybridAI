@@ -1,4 +1,6 @@
 from __future__ import annotations
+from core.free_reasoning_engine import FreeAdaptiveReasoner
+from core.phi_r1_distiller import synthesize_phi_r1_curriculum
 """
 [الطبقة 1: القيادة ونقطة الدخول]
 الغرفة المركزية الموحدة (AdaptiveWorkspaceHub) التي تجمع كل قدرات النظام في واجهة واحدة.
@@ -86,13 +88,9 @@ class AdaptiveWorkspaceHub:
         )
 
 
-    def think(self, message: str, deep_thinking: bool = True, prefer_local: bool = False) -> dict[str, Any]:
-        if prefer_local:
-            _ensure_pkg("llama_cpp", "llama-cpp-python")
-        from core.cognitive_agent_v2 import AutonomousCognitiveAgent
-        agent = AutonomousCognitiveAgent(state_path=self.state_path, ui_output_dir=self.ui_dir)
-        return agent.chat(user_message=message, deep_thinking=deep_thinking, prefer_local=prefer_local)
-
+    def think(self, message: str, deep_thinking: bool = True, history: list | None = None) -> dict:
+        reasoner = FreeAdaptiveReasoner(self.state_path)
+        return reasoner.reason(message=message, history=history, deep_thinking=deep_thinking)
 
     def plan_project(self, name: str, goal: str, stages: list[str]) -> dict[str, Any]:
         from core.project_planner_v2 import HierarchicalProjectPlanner
@@ -182,3 +180,7 @@ class AdaptiveWorkspaceHub:
     def optimize_arabic_tokenizer(self, corpus_texts: list[str]) -> dict:
         tokens = extract_frequent_arabic_tokens(corpus_texts)
         return {"extracted_tokens": tokens, "status": "ready"}
+
+    def distill_curriculum(self, topics: list[str]) -> list[dict]:
+        return synthesize_phi_r1_curriculum(topics=topics, state_path=self.state_path)
+

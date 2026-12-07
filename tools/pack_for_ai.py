@@ -22,7 +22,7 @@ def generate_handoff_bundle() -> Path:
         "## 3. فهرس الوحدات والدوال البرمجية في المشروع\n"
     ]
 
-    py_files = [f for f in sorted(ROOT.rglob("*.py")) if "_archive" not in str(f)]
+    py_files = [f for f in sorted(ROOT.rglob("*.py")) if "_archive" not in str(f) and "builds" not in str(f)]
     for f in py_files:
         rel = f.relative_to(ROOT)
         code = f.read_text(encoding="utf-8", errors="ignore")
