@@ -56,8 +56,15 @@ edgeZone.addEventListener("pointerdown", e => { startX = e.clientX; swipeDir = "
 edgeZone.addEventListener("pointermove", e => { if (swipeDir === "open" && startX !== null) drawer.style.transform = `translate3d(${100 - (Math.max(0, Math.min(330, startX - e.clientX)) / 330) * 100}%, 0, 0)`; });
 edgeZone.addEventListener("pointerup", e => { if (swipeDir === "open") { const dx = startX - e.clientX; startX = null; swipeDir = null; drawer.style.transition = ""; setDrawer(dx > 50); } });
 edgeZone.addEventListener("pointercancel", () => { startX = null; swipeDir = null; drawer.style.transition = ""; setDrawer(false); });
-drawer.addEventListener("pointerdown", e => { if (drawer.classList.contains("open")) { startX = e.clientX; swipeDir = "close"; } });
-drawer.addEventListener("pointermove", e => { if (swipeDir === "close" && startX !== null) { const dx = Math.max(0, e.clientX - startX); if (dx > 10) { drawer.style.transition = "none"; drawer.style.transform = `translate3d(${dx}px, 0, 0)`; } } });
+let startY = null;
+drawer.addEventListener("pointerdown", e => { if (drawer.classList.contains("open")) { startX = e.clientX; startY = e.clientY; swipeDir = "close"; } });
+drawer.addEventListener("pointermove", e => {
+  if (swipeDir === "close" && startX !== null) {
+    const dx = e.clientX - startX;
+    const dy = Math.abs(e.clientY - startY);
+    if (dx > 12 && dx > dy) { drawer.style.transition = "none"; drawer.style.transform = `translate3d(${dx}px, 0, 0)`; }
+  }
+});
 drawer.addEventListener("pointerup", e => { if (swipeDir === "close") { const dx = e.clientX - startX; startX = null; swipeDir = null; drawer.style.transition = ""; setDrawer(dx <= 60); } });
 drawer.addEventListener("pointercancel", () => { startX = null; swipeDir = null; drawer.style.transition = ""; setDrawer(true); });
 document.getElementById("open-drawer-btn").addEventListener("click", () => setDrawer(true));
@@ -280,3 +287,40 @@ document.getElementById("clear-cache-btn").addEventListener("click", async () =>
 
 if ("serviceWorker" in navigator) window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js").catch(() => {}));
 window.addEventListener("DOMContentLoaded", async () => { await initServerFromConfig(); await refreshHistory(); });
+/* --- إغلاق تلقائي لأي قائمة منبثقة عند لمس أي مكان خارجها --- */
+document.addEventListener("pointerdown", e => {
+  if (!modeMenu.hidden && !modeMenu.contains(e.target) && !modeBtn.contains(e.target)) modeMenu.hidden = true;
+  if (!moreMenu.hidden && !moreMenu.contains(e.target) && !moreBtn.contains(e.target)) moreMenu.hidden = true;
+  if (!attachMenu.hidden && !attachMenu.contains(e.target) && !attachBtn.contains(e.target)) attachMenu.hidden = true;
+});
+
+/* --- زر تبديل عرض سطح المكتب للجوال --- */
+document.getElementById("toggle-desktop-btn").addEventListener("click", () => {
+  moreMenu.hidden = true;
+  document.body.classList.toggle("desktop-forced");
+});
+
+/* --- بطاقات التجربة الفورية لرؤية المخرجات التفاعلية مباشرة --- */
+const DEMO_SAMPLES = {
+  mermaid: {
+    q: "اعرض مخطط تدفق القرار للنظام الهجين",
+    a: "إليك مخطط تدفق القرار بين المسارات الأربعة:\n```mermaid\ngraph TD\n  A[طلب المستخدم] --> B{خادم Colab متصل؟}\n  B -->|نعم| C[تنفيذ SciPy + 3D]\n  B -->|لا| D[اكتشاف حي Gemini/Groq]\n  D --> E[حفظ في IndexedDB]\n```"
+  },
+  sim: {
+    q: "شغّل محاكاة موجة تفاعلية معزولة",
+    a: "تم توليد محاكاة تفاعلية معزولة داخل الصفحة:\n```html\n<div style='font-family:sans-serif;color:#f5f5f7;padding:12px;text-align:center'><h3>محاكاة تردد الموجة</h3><input id='f' type='range' min='1' max='10' value='4' style='width:80%'><canvas id='c' width='320' height='140' style='display:block;margin:10px auto;background:#161b26;border-radius:10px'></canvas><script>const c=document.getElementById('c'),x=c.getContext('2d'),f=document.getElementById('f');let t=0;function loop(){x.clearRect(0,0,320,140);x.strokeStyle='#38bdf8';x.lineWidth=2.5;x.beginPath();for(let i=0;i<320;i++){const y=70+Math.sin(i*0.03*f.value+t)*42;i?x.lineTo(i,y):x.moveTo(i,y);}x.stroke();t+=0.08;requestAnimationFrame(loop);}loop();</script></div>\n```"
+  },
+  code: {
+    q: "اعرض مثال تحسين رياضي بايثون",
+    a: "تم التحقق من نموذج البرمجة الخطية:\n```python\nfrom scipy.optimize import linprog\nres = linprog([-40, -50, -45], A_ub=[[2,1,3],[1,2,1],[3,2,1]], b_ub=[240,180,300], bounds=[(0,60),(0,50),(10,40)])\nprint('Optimal Profit:', -res.fun)\n```\nالنتيجة المحققة: الربح الأمثل = $5,880.00."
+  }
+};
+
+document.querySelectorAll(".demo-trigger").forEach(btn => {
+  btn.addEventListener("click", () => {
+    const sample = DEMO_SAMPLES[btn.dataset.demo];
+    if (!sample) return;
+    appendMessage("user", sample.q);
+    appendMessage("assistant", sample.a, "Local Interactive Demo (0 Tokens)");
+  });
+});

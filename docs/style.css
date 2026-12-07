@@ -101,3 +101,6 @@ input[type="password"] { width: 100%; min-height: 42px; border-radius: 10px; bor
   body { background: #ffffff !important; color: #000000 !important; }
   .msg { border: 1px solid #cccccc !important; color: #000000 !important; }
 }
+.demo-chips { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.85rem; }
+body.desktop-forced .content-canvas, body.desktop-forced .composer-shell { max-width: 1120px; }
+body.desktop-forced .glass-drawer { width: 360px; }
