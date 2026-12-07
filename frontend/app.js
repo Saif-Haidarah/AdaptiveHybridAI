@@ -324,3 +324,10 @@ document.querySelectorAll(".demo-trigger").forEach(btn => {
     appendMessage("assistant", sample.a, "Local Interactive Demo (0 Tokens)");
   });
 });
+/* --- حفظ المفاتيح محلياً في متصفح كل جهاز لسهولة التعدد --- */
+const gInput = document.getElementById("gemini-key-input");
+const qInput = document.getElementById("groq-key-input");
+gInput.value = localStorage.getItem("hybrid_g_key") || "";
+qInput.value = localStorage.getItem("hybrid_q_key") || "";
+gInput.addEventListener("change", () => localStorage.setItem("hybrid_g_key", gInput.value.trim()));
+qInput.addEventListener("change", () => localStorage.setItem("hybrid_q_key", qInput.value.trim()));
