@@ -13,6 +13,8 @@
 
 ## 3. فهرس الوحدات والدوال البرمجية في المشروع
 
+### `api/index.py`
+
 ### `api_server.py`
 - **الوصف:** [الطبقة 1: خادم الربط الآمن متعدد المسارات والاكتشاف الحي للموديلات] يعتمد على الاكتشاف الديناميكي للموديلات من المزودات (Dynamic Model Discovery) بحيث لا يرتبط بأي اسم موديل ثابت قد يتغير أو يتوقف مستقبلاً.
 - **Classes:** `ChatRequest, Chem3DRequest`
@@ -39,6 +41,10 @@
 
 ### `core/design_director_v2.py`
 - **Classes:** `CreativeDesignDirector`
+
+### `core/distillation_guard_v2.py`
+- **الوصف:** [الطبقة 6: حارس التقطير وتدريب QLoRA الاحترافي - Distillation & QLoRA Guard] يجمع بين بصمة SHA-256 وفحص التشابه الدلالي لمنع تكرار التعلم (Overfitting)، ويطبق أفضل ممارسات QLoRA (All-Linear Targets + Cosine LR + Validation Split).
+- **Functions:** `compute_semantic_similarity, register_golden_sample, get_qlora_best_practice_config`
 
 ### `core/fast_cpu_engine_v2.py`
 - **Classes:** `TurboCPUEngine`
