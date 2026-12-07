@@ -165,6 +165,86 @@ async function discoverLiveModels() {
   info.textContent = `Gemini: ${liveModelsCache.gemini[0] || "—"} | Groq: ${liveModelsCache.groq[0] || "—"}`;
 }
 
+async function callGeminiWithResume(gKey, baseContents) {
+  let accumulated = "";
+  let workingContents = JSON.parse(JSON.stringify(baseContents));
+  const resumeInstruction = "أكمل النص أو الكود السابق من آخر حرف توقفت عنده بالضبط. ممنوع تكرار أي كلمة سابقة أو بدء مقدمة جديدة.";
+
+  for (let step = 0; step < 3; step++) {
+    let stepSuccess = false;
+    for (const modelName of liveModelsCache.gemini.slice(0, 3)) {
+      try {
+        const resp = await fetch(`${GEMINI_BASE}/${modelName}:generateContent`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json", "x-goog-api-key": gKey },
+          body: JSON.stringify({
+            contents: workingContents,
+            generationConfig: { maxOutputTokens: 2048, temperature: 0.2 }
+          }),
+          signal: AbortSignal.timeout(25000)
+        });
+        if (!resp.ok) continue;
+        const d = await resp.json();
+        const cand = d?.candidates?.[0];
+        const chunk = cand?.content?.parts?.[0]?.text || "";
+        const reason = cand?.finishReason || "STOP";
+
+        if (chunk) {
+          accumulated += chunk;
+          stepSuccess = true;
+          if (reason !== "MAX_TOKENS") {
+            return { text: accumulated, source: `Gemini Live (${modelName})` };
+          }
+          // انقطع بسبب التوكن -> نجهز التمرير لاستكمال الجزء المتبقي بدون تكرار
+          workingContents.push({ role: "model", parts: [{ text: chunk }] });
+          workingContents.push({ role: "user", parts: [{ text: resumeInstruction }] });
+          break;
+        }
+      } catch (_) {}
+    }
+    if (!stepSuccess) break;
+  }
+  return accumulated ? { text: accumulated, source: "Gemini Live (Resumed)" } : null;
+}
+
+async function callGroqWithResume(qKey, baseMessages) {
+  let accumulated = "";
+  let workingMsgs = JSON.parse(JSON.stringify(baseMessages));
+  const resumeInstruction = "أكمل النص أو الكود السابق من آخر حرف توقفت عنده بالضبط دون تكرار أي كلمة سابقة.";
+
+  for (let step = 0; step < 3; step++) {
+    let stepSuccess = false;
+    for (const modelName of liveModelsCache.groq.slice(0, 3)) {
+      try {
+        const resp = await fetch(`${GROQ_BASE}/chat/completions`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json", "Authorization": `Bearer ${qKey}` },
+          body: JSON.stringify({ model: modelName, messages: workingMsgs, max_tokens: 2048, temperature: 0.2 }),
+          signal: AbortSignal.timeout(25000)
+        });
+        if (!resp.ok) continue;
+        const d = await resp.json();
+        const choice = d?.choices?.[0];
+        const chunk = choice?.message?.content || "";
+        const reason = choice?.finish_reason || "stop";
+
+        if (chunk) {
+          accumulated += chunk;
+          stepSuccess = true;
+          if (reason !== "length") {
+            return { text: accumulated, source: `Groq Live (${modelName})` };
+          }
+          workingMsgs.push({ role: "assistant", content: chunk });
+          workingMsgs.push({ role: "user", content: resumeInstruction });
+          break;
+        }
+      } catch (_) {}
+    }
+    if (!stepSuccess) break;
+  }
+  return accumulated ? { text: accumulated, source: "Groq Live (Resumed)" } : null;
+}
+
 async function routeQuerySafely(fullPrompt, history) {
   const srvUrl = (runtimeConfig.server_url || "").trim().replace(/\/$/, "");
   const srvTok = (runtimeConfig.workspace_token || "").trim();
@@ -184,23 +264,15 @@ async function routeQuerySafely(fullPrompt, history) {
     if (!liveModelsCache.gemini.length) await discoverLiveModels();
     const contents = history.slice(-6).map(h => ({ role: h.role === "user" ? "user" : "model", parts: [{ text: h.text }] }));
     contents.push({ role: "user", parts: [{ text: sysHint + "\n" + fullPrompt }] });
-    for (const modelName of liveModelsCache.gemini.slice(0, 3)) {
-      try {
-        const resp = await fetch(`${GEMINI_BASE}/${modelName}:generateContent`, { method: "POST", headers: { "Content-Type": "application/json", "x-goog-api-key": gKey }, body: JSON.stringify({ contents, generationConfig: { maxOutputTokens: 2048, temperature: 0.25 } }), signal: AbortSignal.timeout(20000) });
-        if (resp.ok) { const d = await resp.json(); const txt = d?.candidates?.[0]?.content?.parts?.[0]?.text || ""; if (txt) return { text: txt, source: `Gemini Live (${modelName})` }; }
-      } catch (_) {}
-    }
+    const gRes = await callGeminiWithResume(gKey, contents);
+    if (gRes) return gRes;
   }
   if (qKey) {
     if (!liveModelsCache.groq.length) await discoverLiveModels();
     const messages = history.slice(-6).map(h => ({ role: h.role === "user" ? "user" : "assistant", content: h.text }));
     messages.push({ role: "user", content: sysHint + "\n" + fullPrompt });
-    for (const modelName of liveModelsCache.groq.slice(0, 3)) {
-      try {
-        const resp = await fetch(`${GROQ_BASE}/chat/completions`, { method: "POST", headers: { "Content-Type": "application/json", "Authorization": `Bearer ${qKey}` }, body: JSON.stringify({ model: modelName, messages, max_tokens: 2048, temperature: 0.25 }), signal: AbortSignal.timeout(20000) });
-        if (resp.ok) { const d = await resp.json(); const txt = d?.choices?.[0]?.message?.content || ""; if (txt) return { text: txt, source: `Groq Live (${modelName})` }; }
-      } catch (_) {}
-    }
+    const qRes = await callGroqWithResume(qKey, messages);
+    if (qRes) return qRes;
   }
   return { text: "الوضع المحلي المستقل نشط (0 توكن). تم حفظ رسالتك ومرفقاتك في IndexedDB.", source: "Local Browser JS" };
 }
